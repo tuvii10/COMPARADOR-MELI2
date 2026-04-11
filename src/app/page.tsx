@@ -250,8 +250,10 @@ export default function Home() {
 
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-black text-gray-900">Comparador de Catálogo</h1>
-        <p className="mt-1 text-sm text-gray-500">
+        <h1 className="text-2xl font-black text-ui-text tracking-tight">
+          Comparador de <span className="text-accent-blue">Catálogo</span>
+        </h1>
+        <p className="mt-1 text-sm text-ui-muted">
           Cargá catálogos de Mercado Libre Argentina y compará vendedores al instante.
         </p>
       </div>
@@ -259,9 +261,10 @@ export default function Home() {
       {/* Input */}
       <form onSubmit={handleOpenModal}>
         <div
-          className={`flex items-center gap-2 rounded-xl border bg-white px-3 py-2 shadow-sm
-                      transition-colors focus-within:ring-2 focus-within:ring-meli-blue focus-within:border-transparent
-                      ${inputError ? "border-red-300 bg-red-50" : "border-gray-300"}`}
+          className={`flex items-center gap-2 rounded-xl border px-3 py-2
+                      bg-ui-surface transition-all
+                      focus-within:ring-2 focus-within:ring-accent-blue/30 focus-within:border-accent-blue
+                      ${inputError ? "border-red-500/50 bg-red-500/5" : "border-ui-border"}`}
         >
           <input
             ref={inputRef}
@@ -270,19 +273,21 @@ export default function Home() {
             value={inputValue}
             onChange={(e) => { setInputValue(e.target.value); setInputError(null); }}
             placeholder="Pegá una URL o ID de MercadoLibre..."
-            className="flex-1 bg-transparent text-sm font-mono focus:outline-none placeholder:text-gray-400 min-w-0"
+            className="flex-1 bg-transparent text-sm font-mono text-ui-text
+                       focus:outline-none placeholder:text-ui-faint min-w-0"
             spellCheck={false}
             autoComplete="off"
           />
           {inputError && (
-            <span className="text-xs text-red-500 whitespace-nowrap">{inputError}</span>
+            <span className="text-xs text-red-400 whitespace-nowrap">{inputError}</span>
           )}
           <button
             type="submit"
             disabled={!inputValue.trim()}
-            className="flex-shrink-0 w-8 h-8 rounded-lg bg-meli-blue disabled:bg-gray-200
+            className="flex-shrink-0 w-8 h-8 rounded-lg bg-accent-blue disabled:bg-ui-elevated
                        flex items-center justify-center transition-colors
-                       hover:bg-blue-600 disabled:cursor-not-allowed"
+                       hover:bg-accent-blue-2 disabled:cursor-not-allowed
+                       border border-accent-blue/50 disabled:border-ui-border"
             aria-label="Agregar"
           >
             <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -302,8 +307,9 @@ export default function Home() {
             <>
               {/* Encabezado */}
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <h2 className="text-sm font-semibold text-gray-700">
-                  {products.length} producto{products.length !== 1 ? "s" : ""} en la lista
+                <h2 className="text-sm font-semibold text-ui-muted">
+                  <span className="text-ui-text font-bold">{products.length}</span>{" "}
+                  producto{products.length !== 1 ? "s" : ""} en la lista
                 </h2>
                 <div className="flex items-center gap-2">
                   <button
@@ -311,8 +317,8 @@ export default function Home() {
                     onClick={handleRefreshAll}
                     disabled={isRefreshingAll || products.every((p) => p.status === "loading")}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg
-                               text-xs font-medium border border-gray-200 bg-white text-gray-600
-                               hover:border-meli-blue hover:text-meli-blue transition-colors
+                               text-xs font-medium border border-ui-border bg-ui-elevated text-ui-muted
+                               hover:border-accent-blue/50 hover:text-accent-blue-2 transition-all
                                disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <svg
@@ -327,7 +333,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={handleClearAll}
-                    className="text-xs text-red-400 hover:text-red-600 transition-colors"
+                    className="text-xs text-ui-muted hover:text-red-400 transition-colors"
                   >
                     Limpiar lista
                   </button>
@@ -360,8 +366,8 @@ export default function Home() {
                       <button
                         onClick={() => handleRemoveProduct(entry.url)}
                         className="absolute top-2 right-2 opacity-0 group-hover/item:opacity-100
-                                   p-1 rounded-md bg-white border border-gray-200
-                                   text-gray-400 hover:text-red-500 hover:border-red-200
+                                   p-1 rounded-md bg-ui-surface border border-ui-border
+                                   text-ui-muted hover:text-red-400 hover:border-red-500/30
                                    transition-all text-xs"
                         title="Eliminar de la lista"
                       >
@@ -378,10 +384,10 @@ export default function Home() {
                     inputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
                     inputRef.current?.focus();
                   }}
-                  className="w-full py-3 rounded-xl border-2 border-dashed border-gray-200
-                             text-sm font-medium text-gray-400
-                             hover:border-meli-blue hover:text-meli-blue hover:bg-meli-blue/5
-                             transition-colors flex items-center justify-center gap-2"
+                  className="w-full py-3 rounded-xl border border-dashed border-ui-border
+                             text-sm font-medium text-ui-faint
+                             hover:border-accent-blue/40 hover:text-accent-blue hover:bg-accent-blue/5
+                             transition-all flex items-center justify-center gap-2"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -431,16 +437,17 @@ function ProductCardError({ url, error, onRetry, onRemove }: {
   url: string; error: string; onRetry: () => void; onRemove: () => void;
 }) {
   return (
-    <div className="card p-4 border-l-4 border-l-red-300">
+    <div className="bg-ui-surface border border-red-500/20 border-l-4 border-l-red-500/60
+                    rounded-xl p-4">
       <div className="flex items-start gap-3">
         <span className="text-red-400 text-lg flex-shrink-0">⚠</span>
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-mono text-gray-400 truncate mb-1">{url}</p>
-          <p className="text-sm text-red-600">{error}</p>
+          <p className="text-xs font-mono text-ui-muted truncate mb-1">{url}</p>
+          <p className="text-sm text-red-400">{error}</p>
         </div>
         <div className="flex gap-2">
           <button onClick={onRetry} className="btn-secondary text-xs py-1">Reintentar</button>
-          <button onClick={onRemove} className="btn-secondary text-xs py-1 text-red-500 hover:border-red-200">Quitar</button>
+          <button onClick={onRemove} className="btn-secondary text-xs py-1 text-red-400 hover:border-red-500/30">Quitar</button>
         </div>
       </div>
     </div>
@@ -450,22 +457,29 @@ function ProductCardError({ url, error, onRetry, onRemove }: {
 function EmptyState({ loading }: { loading?: boolean }) {
   if (loading) {
     return (
-      <div className="text-center py-16">
-        <div className="animate-spin inline-block w-8 h-8 border-2 border-meli-blue border-t-transparent rounded-full mb-4" />
-        <p className="text-sm text-gray-400">Cargando tus productos...</p>
+      <div className="text-center py-20">
+        <div className="animate-spin inline-block w-8 h-8 border-2 border-accent-blue
+                        border-t-transparent rounded-full mb-4" />
+        <p className="text-sm text-ui-muted">Cargando tus productos...</p>
       </div>
     );
   }
   return (
-    <div className="text-center py-16">
-      <div className="text-5xl mb-4">🛒</div>
-      <h3 className="text-lg font-semibold text-gray-700 mb-2">Tu lista está vacía</h3>
-      <p className="text-sm text-gray-400 max-w-sm mx-auto">
+    <div className="text-center py-20">
+      <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl
+                      bg-accent-blue/10 border border-accent-blue/20 mb-5">
+        <svg className="w-8 h-8 text-accent-blue/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
+            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+      </div>
+      <h3 className="text-lg font-bold text-ui-text mb-2">Tu lista está vacía</h3>
+      <p className="text-sm text-ui-muted max-w-sm mx-auto">
         Pegá una URL de catálogo de Mercado Libre y vas a ver las mejores ofertas de cada vendedor con un solo vistazo.
       </p>
-      <p className="text-xs text-gray-300 mt-4">
-        Solo MercadoLibre Argentina (MLA) · URLs del tipo{" "}
-        <code className="bg-gray-100 px-1 rounded">/p/MLA...</code>
+      <p className="text-xs text-ui-faint mt-4 font-mono">
+        MercadoLibre Argentina (MLA) · URLs tipo{" "}
+        <span className="bg-ui-elevated px-1.5 py-0.5 rounded text-accent-blue/70">/p/MLA...</span>
       </p>
     </div>
   );
