@@ -9,21 +9,21 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Futuristic dark palette
+        // Corporate light palette — white + navy blue accents
         ui: {
-          bg:       "#070d1a",   // page background
-          surface:  "#0c1526",   // card background
-          elevated: "#111e36",   // elevated card / hover
-          border:   "#1a2a45",   // default border
-          border2:  "#2a4070",   // hover border
-          text:     "#cbd5e1",   // primary text
-          muted:    "#64748b",   // muted text
-          faint:    "#334155",   // faintest text / dividers
+          bg:       "#f0f4f8",   // page background — soft blue-gray
+          surface:  "#ffffff",   // card background
+          elevated: "#f8fafc",   // elevated section (slate-50)
+          border:   "#e2e8f0",   // default border (slate-200)
+          border2:  "#94a3b8",   // hover border (slate-400)
+          text:     "#0f172a",   // primary text (slate-900)
+          muted:    "#475569",   // muted text (slate-600)
+          faint:    "#94a3b8",   // faintest text (slate-400)
         },
         accent: {
-          blue:     "#3b82f6",
-          "blue-2": "#60a5fa",
-          glow:     "#1d4ed8",
+          blue:     "#1d4ed8",   // deep blue-700 — el azul oscuro
+          "blue-2": "#2563eb",   // blue-600 — hover/links
+          glow:     "#1e3a8a",   // blue-900
         },
         // Keep for MeLi branding references
         meli: {
@@ -40,12 +40,12 @@ const config: Config = {
         mono: ["JetBrains Mono", "Fira Code", "monospace"],
       },
       boxShadow: {
-        "glow-blue": "0 0 20px -4px rgba(59,130,246,0.25)",
-        "glow-blue-sm": "0 0 10px -4px rgba(59,130,246,0.3)",
-        "card": "0 4px 24px -4px rgba(0,0,0,0.5)",
+        "glow-blue": "0 0 20px -4px rgba(29,78,216,0.18)",
+        "glow-blue-sm": "0 0 10px -4px rgba(29,78,216,0.2)",
+        "card": "0 1px 4px 0 rgba(15,23,42,0.07), 0 1px 2px -1px rgba(15,23,42,0.05)",
       },
       backgroundImage: {
-        "grid-subtle": "radial-gradient(circle, rgba(59,130,246,0.04) 1px, transparent 1px)",
+        "grid-subtle": "radial-gradient(circle, rgba(29,78,216,0.06) 1px, transparent 1px)",
       },
       backgroundSize: {
         "grid": "32px 32px",

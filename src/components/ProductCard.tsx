@@ -59,8 +59,9 @@ export function ProductCard(props: Props) {
       className="w-full text-left group bg-ui-surface border border-ui-border rounded-xl
                  shadow-card hover:border-accent-blue/40 hover:shadow-glow-blue
                  transition-all duration-200 cursor-pointer focus:outline-none
-                 focus:ring-2 focus:ring-accent-blue/40"
+                 focus:ring-2 focus:ring-accent-blue/40 relative overflow-hidden tech-corners"
     >
+
       <div className="p-4 flex gap-4 items-start">
 
         {/* Thumbnail */}
@@ -103,7 +104,7 @@ export function ProductCard(props: Props) {
             <div className="space-y-1.5">
               {/* Precio */}
               <div className="flex items-baseline gap-2 flex-wrap">
-                <span className="text-xl font-black text-white">
+                <span className="text-xl font-black text-ui-text">
                   {CURRENCY_FMT.format(winner.price)}
                 </span>
                 {winner.hasDiscount && winner.originalPrice && (
@@ -112,8 +113,8 @@ export function ProductCard(props: Props) {
                   </span>
                 )}
                 {winner.freeShipping && (
-                  <span className="badge bg-emerald-500/10 text-emerald-400
-                                   ring-1 ring-emerald-500/30 text-[11px]">
+                  <span className="badge bg-emerald-50 text-emerald-700
+                                   ring-1 ring-emerald-200 text-[11px]">
                     Envío gratis
                   </span>
                 )}
@@ -143,8 +144,8 @@ export function ProductCard(props: Props) {
               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full
                           text-[10px] font-semibold ring-1 ${
                 isWinning
-                  ? "bg-emerald-500/10 text-emerald-400 ring-emerald-500/30"
-                  : "bg-red-500/10 text-red-400 ring-red-500/30"
+                  ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
+                  : "bg-red-50 text-red-600 ring-red-200"
               }`}
               title={isWinning ? "Es el #1 del catálogo" : `Posición #${rank}`}
             >
@@ -200,9 +201,9 @@ function CostBand({ costs, salePrice }: { costs: InternalCosts; salePrice: numbe
   const margenPct = salePrice > 0 ? (ganancia / salePrice) * 100 : 0;
 
   const profitClass =
-    margenPct >= 20 ? "text-emerald-400 bg-emerald-500/10 ring-emerald-500/30"
-    : margenPct >= 10 ? "text-amber-400 bg-amber-500/10 ring-amber-500/30"
-    : "text-red-400 bg-red-500/10 ring-red-500/30";
+    margenPct >= 20 ? "text-emerald-700 bg-emerald-50 ring-emerald-200"
+    : margenPct >= 10 ? "text-amber-700 bg-amber-50 ring-amber-200"
+    : "text-red-600 bg-red-50 ring-red-200";
 
   const Sep = () => <span className="text-ui-faint select-none">−</span>;
 

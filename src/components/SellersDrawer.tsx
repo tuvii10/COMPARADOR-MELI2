@@ -13,19 +13,7 @@ interface SellersDrawerProps {
   onRefresh: () => void;
 }
 
-/**
- * Panel lateral (drawer) que muestra todos los vendedores de un catálogo.
- * Se abre al hacer click en una ProductCard.
- */
-export function SellersDrawer({
-  result,
-  isOpen,
-  isRefreshing,
-  onClose,
-  onRefresh,
-}: SellersDrawerProps) {
-
-  // Cerrar con Escape
+export function SellersDrawer({ result, isOpen, isRefreshing, onClose, onRefresh }: SellersDrawerProps) {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); },
     [onClose]
@@ -48,7 +36,7 @@ export function SellersDrawer({
     <>
       {/* Overlay */}
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 transition-opacity"
+        className="fixed inset-0 bg-slate-900/30 backdrop-blur-sm z-40 transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -57,20 +45,18 @@ export function SellersDrawer({
       <div
         className="fixed inset-y-0 right-0 z-50 flex flex-col
                    w-full sm:w-[680px] lg:w-[760px]
-                   bg-white shadow-2xl
-                   transform transition-transform duration-300 ease-out"
+                   bg-ui-surface border-l border-ui-border shadow-2xl"
         role="dialog"
         aria-modal="true"
         aria-label={result?.catalogTitle ?? "Vendedores"}
       >
-        {/* Header del drawer */}
-        <div className="flex-shrink-0 border-b border-gray-200 bg-white">
+        {/* Header */}
+        <div className="flex-shrink-0 border-b border-ui-border bg-ui-surface">
           <div className="flex items-start gap-3 px-5 py-4">
 
-            {/* Thumbnail */}
             {result?.winner?.thumbnail && (
               <div className="flex-shrink-0 w-12 h-12 rounded-lg overflow-hidden
-                              border border-gray-100 bg-gray-50">
+                              border border-ui-border bg-ui-elevated">
                 <Image
                   src={result.winner.thumbnail.replace("http://", "https://")}
                   alt=""
@@ -82,23 +68,21 @@ export function SellersDrawer({
               </div>
             )}
 
-            {/* Título y ID */}
             <div className="flex-1 min-w-0">
-              <h2 className="text-base font-bold text-gray-900 leading-snug line-clamp-2">
-                {result?.catalogTitle ?? "Analizando..."}
+              <h2 className="text-base font-bold text-ui-text leading-snug line-clamp-2">
+                {result?.catalogTitle ?? "Cargando..."}
               </h2>
               {result && (
-                <p className="text-xs text-gray-400 font-mono mt-0.5">
+                <p className="text-xs text-ui-muted font-mono mt-0.5">
                   {result.catalogProductId} · {result.totalSellers} vendedores
                 </p>
               )}
             </div>
 
-            {/* Botón cerrar */}
             <button
               onClick={onClose}
-              className="flex-shrink-0 p-1.5 rounded-lg hover:bg-gray-100
-                         transition-colors text-gray-500 hover:text-gray-700"
+              className="flex-shrink-0 p-1.5 rounded-lg hover:bg-ui-elevated
+                         transition-colors text-ui-muted hover:text-ui-text"
               aria-label="Cerrar"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -109,17 +93,13 @@ export function SellersDrawer({
           </div>
         </div>
 
-        {/* Contenido scrolleable */}
+        {/* Contenido */}
         <div className="flex-1 overflow-y-auto px-5 py-5">
           {result ? (
-            <AnalysisTable
-              result={result}
-              onRefresh={onRefresh}
-              isRefreshing={isRefreshing}
-            />
+            <AnalysisTable result={result} onRefresh={onRefresh} isRefreshing={isRefreshing} />
           ) : (
             <div className="flex items-center justify-center h-40">
-              <div className="flex items-center gap-2 text-gray-400">
+              <div className="flex items-center gap-2 text-ui-muted">
                 <svg className="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10"
                           stroke="currentColor" strokeWidth="4" />

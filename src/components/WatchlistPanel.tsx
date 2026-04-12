@@ -81,12 +81,12 @@ export function WatchlistPanel({ products, watchedSellers, onAdd, onRemove }: Pr
                   ) : (
                     <div className="flex gap-2 mt-0.5 flex-wrap">
                       {stats.winning > 0 && (
-                        <span className="text-[11px] text-emerald-400 font-medium">
+                        <span className="text-[11px] text-emerald-600 font-medium">
                           ● {stats.winning} ganando
                         </span>
                       )}
                       {stats.losing > 0 && (
-                        <span className="text-[11px] text-red-400 font-medium">
+                        <span className="text-[11px] text-red-600 font-medium">
                           ● {stats.losing} perdiendo
                         </span>
                       )}

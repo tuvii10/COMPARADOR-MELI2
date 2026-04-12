@@ -250,11 +250,15 @@ export default function Home() {
 
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-black text-ui-text tracking-tight">
+        <div className="tech-label mb-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
+          Sistema activo · MercadoLibre Argentina
+        </div>
+        <h1 className="text-3xl font-black text-ui-text tracking-tight">
           Comparador de <span className="text-accent-blue">Catálogo</span>
         </h1>
-        <p className="mt-1 text-sm text-ui-muted">
-          Cargá catálogos de Mercado Libre Argentina y compará vendedores al instante.
+        <p className="mt-1.5 text-sm text-ui-muted font-mono tracking-wide">
+          Cargá catálogos de MeLi Argentina y compará vendedores al instante.
         </p>
       </div>
 

@@ -4,17 +4,16 @@
 
 @layer base {
   :root {
-    --accent: #3b82f6;
-    --accent-glow: rgba(59, 130, 246, 0.2);
+    --accent: #1d4ed8;
   }
 
   body {
     @apply bg-ui-bg text-ui-text antialiased;
+    font-size: 15px;
   }
 
-  /* Scrollbar oscura */
   ::-webkit-scrollbar { width: 5px; height: 5px; }
-  ::-webkit-scrollbar-track { @apply bg-ui-bg; }
+  ::-webkit-scrollbar-track { @apply bg-ui-elevated; }
   ::-webkit-scrollbar-thumb { @apply bg-ui-border2 rounded-full; }
   ::-webkit-scrollbar-thumb:hover { @apply bg-accent-blue; }
 }
@@ -26,30 +25,23 @@
 
   .btn-primary {
     @apply bg-accent-blue hover:bg-accent-blue-2 text-white font-semibold
-           px-6 py-2.5 rounded-lg transition-all duration-150
-           disabled:opacity-40 disabled:cursor-not-allowed
-           shadow-glow-blue-sm hover:shadow-glow-blue;
-  }
-
-  .btn-secondary {
-    @apply bg-ui-elevated hover:bg-ui-border text-ui-text font-medium
-           px-4 py-2 rounded-lg border border-ui-border hover:border-ui-border2
-           transition-all duration-150
+           px-6 py-2.5 rounded-lg transition-colors duration-150
            disabled:opacity-40 disabled:cursor-not-allowed;
   }
 
-  /* Card base */
+  .btn-secondary {
+    @apply bg-white hover:bg-ui-elevated text-ui-text font-medium
+           px-4 py-2 rounded-lg border border-ui-border hover:border-ui-border2
+           transition-colors duration-150
+           disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
   .card {
     @apply bg-ui-surface rounded-xl border border-ui-border shadow-card;
   }
 
-  .card-hover {
-    @apply card hover:border-ui-border2 hover:shadow-glow-blue transition-all duration-200;
-  }
-
-  /* Tabla */
   .table-th {
-    @apply px-4 py-3 text-left text-[11px] font-semibold text-ui-muted uppercase tracking-wider
+    @apply px-4 py-3 text-left text-[11px] font-bold text-ui-muted uppercase tracking-widest
            select-none cursor-pointer hover:text-ui-text transition-colors;
   }
 
@@ -57,11 +49,50 @@
     @apply px-4 py-3 text-sm text-ui-text;
   }
 
-  /* Input dark */
   .input-dark {
-    @apply bg-ui-elevated border border-ui-border text-ui-text placeholder:text-ui-faint
+    @apply bg-white border border-ui-border text-ui-text placeholder:text-ui-faint
            rounded-lg px-3 py-2.5 text-sm
-           focus:outline-none focus:ring-2 focus:ring-accent-blue/30 focus:border-accent-blue
+           focus:outline-none focus:ring-2 focus:ring-accent-blue/20 focus:border-accent-blue
            transition-all;
+  }
+
+  /* Etiqueta HUD tech — estática */
+  .tech-label {
+    @apply inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em]
+           text-accent-blue/70;
+  }
+
+  /* Divisor tech con línea */
+  .tech-divider {
+    @apply flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.18em] text-ui-muted;
+  }
+  .tech-divider::after {
+    content: '';
+    @apply flex-1 h-px bg-ui-border;
+  }
+
+  /* Esquinas de reticula (estáticas, sin animación) */
+  .tech-corners {
+    position: relative;
+  }
+  .tech-corners::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 12px; height: 12px;
+    border-top: 2px solid rgba(29,78,216,0.25);
+    border-left: 2px solid rgba(29,78,216,0.25);
+    border-radius: 3px 0 0 0;
+    pointer-events: none;
+  }
+  .tech-corners::after {
+    content: '';
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 12px; height: 12px;
+    border-bottom: 2px solid rgba(29,78,216,0.25);
+    border-right: 2px solid rgba(29,78,216,0.25);
+    border-radius: 0 0 3px 0;
+    pointer-events: none;
   }
 }
