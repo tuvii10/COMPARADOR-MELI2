@@ -20,12 +20,12 @@ const CURRENCY_FMT = new Intl.NumberFormat("es-AR", {
   maximumFractionDigits: 0,
 });
 
-const LISTING_TYPE_INFO: Record<string, { label: string; cuotas: string; className: string }> = {
-  gold_pro:     { label: "Premium",  cuotas: "hasta 12 cuotas", className: "bg-yellow-50 text-yellow-700 ring-yellow-200" },
-  gold_special: { label: "Clásica",  cuotas: "hasta 6 cuotas",  className: "bg-blue-50 text-blue-700 ring-blue-200" },
-  gold:         { label: "Gold",     cuotas: "con cuotas",       className: "bg-gray-50 text-gray-600 ring-gray-200" },
-  bronze:       { label: "Bronze",   cuotas: "sin cuotas",       className: "bg-orange-50 text-orange-600 ring-orange-200" },
-  free:         { label: "Gratis",   cuotas: "sin cuotas",       className: "bg-gray-50 text-gray-500 ring-gray-200" },
+const LISTING_TYPE_INFO: Record<string, { label: string; cuotas: string | null; className: string }> = {
+  gold_pro:     { label: "Premium",  cuotas: "12 cuotas", className: "bg-yellow-50 text-yellow-700 ring-yellow-200" },
+  gold_special: { label: "Clásica",  cuotas: null,        className: "bg-blue-50 text-blue-700 ring-blue-200" },
+  gold:         { label: "Gold",     cuotas: null,        className: "bg-gray-50 text-gray-600 ring-gray-200" },
+  bronze:       { label: "Bronze",   cuotas: null,        className: "bg-orange-50 text-orange-600 ring-orange-200" },
+  free:         { label: "Gratis",   cuotas: null,        className: "bg-gray-50 text-gray-500 ring-gray-200" },
 };
 
 const LOGISTIC_LABELS: Record<string, string> = {
@@ -208,9 +208,8 @@ export function AnalysisTable({ result, onRefresh, isRefreshing }: AnalysisTable
                             const info = LISTING_TYPE_INFO[seller.listingTypeId];
                             if (!info) return null;
                             return (
-                              <span className={`inline-flex items-center gap-0.5 mt-0.5 px-1 py-px rounded-full text-[9px] font-medium ring-1 ${info.className}`}
-                                title={info.cuotas}>
-                                {info.label} · {info.cuotas}
+                              <span className={`inline-flex items-center gap-0.5 mt-0.5 px-1 py-px rounded-full text-[9px] font-medium ring-1 ${info.className}`}>
+                                {info.label}{info.cuotas ? ` · ${info.cuotas}` : ""}
                               </span>
                             );
                           })()}
