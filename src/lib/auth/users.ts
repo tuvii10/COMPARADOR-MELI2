@@ -1,6 +1,5 @@
 import bcrypt from "bcryptjs";
-import { query, queryOne, execute } from "../db/client";
-import { initDb } from "../db/schema";
+import { supabase } from "../db/client";
 import type { User, UserPublic } from "./types";
 
 interface DbUser {
@@ -9,12 +8,8 @@ interface DbUser {
   name: string;
   password_hash: string;
   role: "admin" | "operator";
-  active: number;
+  active: boolean;
   created_at: string;
-}
-
-async function ensureInit() {
-  await initDb();
 }
 
 function toPublic(row: DbUser): UserPublic {
@@ -23,7 +18,7 @@ function toPublic(row: DbUser): UserPublic {
     email:     row.email,
     name:      row.name,
     role:      row.role,
-    active:    row.active === 1,
+    active:    row.active,
     createdAt: row.created_at,
   };
 }
@@ -34,97 +29,121 @@ function toUser(row: DbUser): User {
 
 /** Crea el admin inicial si no existe ninguno. */
 export async function initAdminUser(): Promise<void> {
-  await ensureInit();
-  const existing = await queryOne<{ id: string }>(
-    `SELECT id FROM users WHERE role = 'admin' LIMIT 1`
-  );
+  const { data: existing } = await supabase
+    .from("users")
+    .select("id")
+    .eq("role", "admin")
+    .limit(1)
+    .maybeSingle();
+
   if (existing) return;
 
   const email    = process.env.ADMIN_EMAIL    ?? "admin@admin.com";
   const password = process.env.ADMIN_PASSWORD ?? "admin123";
 
-  await execute(
-    `INSERT INTO users (id, email, name, password_hash, role, active) VALUES (?, ?, ?, ?, 'admin', 1)`,
-    [crypto.randomUUID(), email, "Administrador", bcrypt.hashSync(password, 10)]
-  );
+  const { error } = await supabase.from("users").insert({
+    id:            crypto.randomUUID(),
+    email,
+    name:          "Administrador",
+    password_hash: bcrypt.hashSync(password, 10),
+    role:          "admin",
+    active:        true,
+  });
+
+  if (error) throw new Error(error.message);
   console.log(`[auth] Admin creado: ${email}`);
 }
 
 export async function findUserByEmail(email: string): Promise<User | null> {
-  await ensureInit();
-  const row = await queryOne<DbUser>(
-    `SELECT * FROM users WHERE email = ? LIMIT 1`,
-    [email.toLowerCase()]
-  );
-  return row ? toUser(row) : null;
+  const { data } = await supabase
+    .from("users")
+    .select("*")
+    .eq("email", email.toLowerCase())
+    .limit(1)
+    .maybeSingle();
+
+  return data ? toUser(data as DbUser) : null;
 }
 
 export async function findUserById(id: string): Promise<User | null> {
-  await ensureInit();
-  const row = await queryOne<DbUser>(`SELECT * FROM users WHERE id = ? LIMIT 1`, [id]);
-  return row ? toUser(row) : null;
+  const { data } = await supabase
+    .from("users")
+    .select("*")
+    .eq("id", id)
+    .limit(1)
+    .maybeSingle();
+
+  return data ? toUser(data as DbUser) : null;
 }
 
 export async function getAllUsers(): Promise<UserPublic[]> {
-  await ensureInit();
-  const rows = await query<DbUser>(`SELECT * FROM users ORDER BY created_at ASC`);
-  return rows.map(toPublic);
+  const { data } = await supabase
+    .from("users")
+    .select("*")
+    .order("created_at", { ascending: true });
+
+  return (data ?? []).map((row) => toPublic(row as DbUser));
 }
 
 export async function createUser(data: {
   email: string; name: string; password: string; role: "admin" | "operator";
 }): Promise<UserPublic> {
-  await ensureInit();
   const exists = await findUserByEmail(data.email);
   if (exists) throw new Error("El email ya está registrado");
 
   const id = crypto.randomUUID();
-  await execute(
-    `INSERT INTO users (id, email, name, password_hash, role, active) VALUES (?, ?, ?, ?, ?, 1)`,
-    [id, data.email.toLowerCase().trim(), data.name.trim(), bcrypt.hashSync(data.password, 10), data.role]
-  );
-  const row = await queryOne<DbUser>(`SELECT * FROM users WHERE id = ? LIMIT 1`, [id]);
-  return toPublic(row!);
+  const { error } = await supabase.from("users").insert({
+    id,
+    email:         data.email.toLowerCase().trim(),
+    name:          data.name.trim(),
+    password_hash: bcrypt.hashSync(data.password, 10),
+    role:          data.role,
+    active:        true,
+  });
+
+  if (error) throw new Error(error.message);
+
+  const row = await findUserById(id);
+  return toPublic({ ...row!, active: true } as DbUser);
 }
 
 export async function updateUser(
   id: string,
   data: Partial<{ name: string; email: string; password: string; role: "admin" | "operator"; active: boolean }>
 ): Promise<UserPublic> {
-  await ensureInit();
-  const sets: string[]  = [];
-  const vals: unknown[] = [];
+  const updates: Record<string, unknown> = {};
 
-  if (data.name    !== undefined) { sets.push("name = ?");          vals.push(data.name.trim()); }
-  if (data.email   !== undefined) { sets.push("email = ?");         vals.push(data.email.toLowerCase().trim()); }
-  if (data.password)              { sets.push("password_hash = ?"); vals.push(bcrypt.hashSync(data.password, 10)); }
-  if (data.role    !== undefined) { sets.push("role = ?");          vals.push(data.role); }
-  if (data.active  !== undefined) { sets.push("active = ?");        vals.push(data.active ? 1 : 0); }
+  if (data.name     !== undefined) updates.name          = data.name.trim();
+  if (data.email    !== undefined) updates.email         = data.email.toLowerCase().trim();
+  if (data.password)               updates.password_hash = bcrypt.hashSync(data.password, 10);
+  if (data.role     !== undefined) updates.role          = data.role;
+  if (data.active   !== undefined) updates.active        = data.active;
 
-  if (sets.length > 0) {
-    vals.push(id);
-    await execute(`UPDATE users SET ${sets.join(", ")} WHERE id = ?`, vals);
+  if (Object.keys(updates).length > 0) {
+    const { error } = await supabase.from("users").update(updates).eq("id", id);
+    if (error) throw new Error(error.message);
   }
 
-  const row = await queryOne<DbUser>(`SELECT * FROM users WHERE id = ? LIMIT 1`, [id]);
+  const row = await findUserById(id);
   if (!row) throw new Error("Usuario no encontrado");
-  return toPublic(row);
+  return toPublic(row as unknown as DbUser);
 }
 
 export async function deleteUser(id: string): Promise<void> {
-  await ensureInit();
   const user = await findUserById(id);
   if (!user) throw new Error("Usuario no encontrado");
 
   if (user.role === "admin") {
-    const rows = await query<{ cnt: number }>(
-      `SELECT COUNT(*) AS cnt FROM users WHERE role = 'admin' AND active = 1`
-    );
-    const cnt = rows[0]?.cnt ?? 0;
-    if (cnt <= 1) throw new Error("No podés eliminar el único administrador activo");
+    const { count } = await supabase
+      .from("users")
+      .select("*", { count: "exact", head: true })
+      .eq("role", "admin")
+      .eq("active", true);
+
+    if ((count ?? 0) <= 1) throw new Error("No podés eliminar el único administrador activo");
   }
 
-  await execute(`DELETE FROM users WHERE id = ?`, [id]);
+  await supabase.from("users").delete().eq("id", id);
 }
 
 export function verifyPassword(plain: string, hash: string): boolean {

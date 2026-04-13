@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
-import { query, execute } from "@/lib/db/client";
-import { initDb } from "@/lib/db/schema";
+import { supabase } from "@/lib/db/client";
 import type { InternalCosts } from "@/lib/app-types";
 
 interface DbProduct {
@@ -19,32 +18,30 @@ export async function GET() {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
-  await initDb();
+  const { data: products } = await supabase
+    .from("user_products")
+    .select("url, internal_costs, position")
+    .eq("user_id", session.id)
+    .order("position", { ascending: true });
 
-  const products = await query<DbProduct>(
-    `SELECT url, internal_costs, position FROM user_products WHERE user_id = ? ORDER BY position ASC`,
-    [session.id]
-  );
-
-  const sellers = await query<DbSeller>(
-    `SELECT nickname, position FROM watched_sellers WHERE user_id = ? ORDER BY position ASC`,
-    [session.id]
-  );
+  const { data: sellers } = await supabase
+    .from("watched_sellers")
+    .select("nickname, position")
+    .eq("user_id", session.id)
+    .order("position", { ascending: true });
 
   return NextResponse.json({
-    products: products.map((p) => ({
+    products: (products ?? []).map((p: DbProduct) => ({
       url: p.url,
       internalCosts: p.internal_costs ? JSON.parse(p.internal_costs) : null,
     })),
-    watchers: sellers.map((s) => s.nickname),
+    watchers: (sellers ?? []).map((s: DbSeller) => s.nickname),
   });
 }
 
 export async function PUT(req: NextRequest) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
-
-  await initDb();
 
   let body: {
     products?: { url: string; internalCosts: InternalCosts | null }[];
@@ -58,28 +55,30 @@ export async function PUT(req: NextRequest) {
 
   const { products = [], watchers = [] } = body;
 
-  // Reemplazar productos del usuario
-  await execute(`DELETE FROM user_products WHERE user_id = ?`, [session.id]);
-  for (let i = 0; i < products.length; i++) {
-    const p = products[i]!;
-    await execute(
-      `INSERT INTO user_products (id, user_id, url, internal_costs, position) VALUES (?, ?, ?, ?, ?)`,
-      [
-        crypto.randomUUID(),
-        session.id,
-        p.url,
-        p.internalCosts ? JSON.stringify(p.internalCosts) : null,
-        i,
-      ]
+  await supabase.from("user_products").delete().eq("user_id", session.id);
+
+  if (products.length > 0) {
+    await supabase.from("user_products").insert(
+      products.map((p, i) => ({
+        id:             crypto.randomUUID(),
+        user_id:        session.id,
+        url:            p.url,
+        internal_costs: p.internalCosts ? JSON.stringify(p.internalCosts) : null,
+        position:       i,
+      }))
     );
   }
 
-  // Reemplazar vendedores seguidos
-  await execute(`DELETE FROM watched_sellers WHERE user_id = ?`, [session.id]);
-  for (let i = 0; i < watchers.length; i++) {
-    await execute(
-      `INSERT INTO watched_sellers (id, user_id, nickname, position) VALUES (?, ?, ?, ?)`,
-      [crypto.randomUUID(), session.id, watchers[i], i]
+  await supabase.from("watched_sellers").delete().eq("user_id", session.id);
+
+  if (watchers.length > 0) {
+    await supabase.from("watched_sellers").insert(
+      watchers.map((nickname, i) => ({
+        id:       crypto.randomUUID(),
+        user_id:  session.id,
+        nickname,
+        position: i,
+      }))
     );
   }
 
