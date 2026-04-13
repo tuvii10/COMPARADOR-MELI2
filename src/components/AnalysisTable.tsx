@@ -20,6 +20,14 @@ const CURRENCY_FMT = new Intl.NumberFormat("es-AR", {
   maximumFractionDigits: 0,
 });
 
+const LISTING_TYPE_INFO: Record<string, { label: string; cuotas: string; className: string }> = {
+  gold_pro:     { label: "Premium",  cuotas: "hasta 12 cuotas", className: "bg-yellow-50 text-yellow-700 ring-yellow-200" },
+  gold_special: { label: "Clásica",  cuotas: "hasta 6 cuotas",  className: "bg-blue-50 text-blue-700 ring-blue-200" },
+  gold:         { label: "Gold",     cuotas: "con cuotas",       className: "bg-gray-50 text-gray-600 ring-gray-200" },
+  bronze:       { label: "Bronze",   cuotas: "sin cuotas",       className: "bg-orange-50 text-orange-600 ring-orange-200" },
+  free:         { label: "Gratis",   cuotas: "sin cuotas",       className: "bg-gray-50 text-gray-500 ring-gray-200" },
+};
+
 const LOGISTIC_LABELS: Record<string, string> = {
   fulfillment:   "MeLi Full",
   cross_docking: "MercadoEnvíos",
@@ -72,10 +80,10 @@ export function AnalysisTable({ result, onRefresh, isRefreshing }: AnalysisTable
   }, [result.sellers, sortKey, sortDir, filter]);
 
   const updatedAt = new Date(result.analyzedAt).toLocaleTimeString("es-AR", {
-    hour: "2-digit", minute: "2-digit", second: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
   });
   const cachedUntil = result.cachedUntil
-    ? new Date(result.cachedUntil).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
+    ? new Date(result.cachedUntil).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false })
     : null;
 
   return (
@@ -99,35 +107,37 @@ export function AnalysisTable({ result, onRefresh, isRefreshing }: AnalysisTable
           </span>
         </div>
 
-        <div className="flex items-center gap-3 text-xs text-ui-muted">
-          <span className="font-mono">Actualizado: {updatedAt}</span>
-          {cachedUntil && <span className="font-mono">Cache: {cachedUntil}</span>}
-          <button
-            onClick={onRefresh}
-            disabled={isRefreshing}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium
-                       bg-accent-blue/10 border border-accent-blue/30 text-accent-blue-2
-                       hover:bg-accent-blue/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            {isRefreshing ? (
-              <>
-                <svg className="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
-                Actualizando...
-              </>
-            ) : (
-              <>
-                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                Refrescar
-              </>
-            )}
-          </button>
-        </div>
+        <button
+          onClick={onRefresh}
+          disabled={isRefreshing}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium
+                     bg-accent-blue/10 border border-accent-blue/30 text-accent-blue-2
+                     hover:bg-accent-blue/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          {isRefreshing ? (
+            <>
+              <svg className="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+              </svg>
+              Actualizando...
+            </>
+          ) : (
+            <>
+              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Refrescar
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* Meta: actualizado / cache */}
+      <div className="flex items-center gap-3 text-[10px] text-ui-faint font-mono -mt-1">
+        <span>Actualizado: {updatedAt}</span>
+        {cachedUntil && <span>Cache: {cachedUntil}</span>}
       </div>
 
       {/* Warnings */}
@@ -194,6 +204,16 @@ export function AnalysisTable({ result, onRefresh, isRefreshing }: AnalysisTable
                               </span>
                             )}
                           </div>
+                          {(() => {
+                            const info = LISTING_TYPE_INFO[seller.listingTypeId];
+                            if (!info) return null;
+                            return (
+                              <span className={`inline-flex items-center gap-1 mt-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-medium ring-1 ${info.className}`}
+                                title={info.cuotas}>
+                                {info.label} · {info.cuotas}
+                              </span>
+                            );
+                          })()}
                         </div>
                       </div>
                     </td>
