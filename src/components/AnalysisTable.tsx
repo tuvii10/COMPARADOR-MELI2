@@ -208,7 +208,7 @@ export function AnalysisTable({ result, onRefresh, isRefreshing }: AnalysisTable
                             const info = LISTING_TYPE_INFO[seller.listingTypeId];
                             if (!info) return null;
                             return (
-                              <span className={`inline-flex items-center gap-1 mt-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-medium ring-1 ${info.className}`}
+                              <span className={`inline-flex items-center gap-0.5 mt-0.5 px-1 py-px rounded-full text-[9px] font-medium ring-1 ${info.className}`}
                                 title={info.cuotas}>
                                 {info.label} · {info.cuotas}
                               </span>
