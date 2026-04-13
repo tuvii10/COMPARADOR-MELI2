@@ -104,7 +104,9 @@ export async function createUser(data: {
   if (error) throw new Error(error.message);
 
   const row = await findUserById(id);
-  return toPublic({ ...row!, active: true } as DbUser);
+  if (!row) throw new Error("Error al crear usuario");
+  const { passwordHash: _, ...publicRow } = row;
+  return publicRow;
 }
 
 export async function updateUser(
