@@ -172,12 +172,6 @@ export function ProductCard(props: Props) {
         </div>
       )}
 
-      {/* Footer */}
-      <div className="border-t border-ui-border px-4 py-1.5 bg-ui-elevated/30 rounded-b-xl flex justify-end">
-        <span className="text-[11px] text-accent-blue font-medium group-hover:text-accent-blue-2 transition-colors">
-          Ver todos los vendedores →
-        </span>
-      </div>
     </button>
   );
 }

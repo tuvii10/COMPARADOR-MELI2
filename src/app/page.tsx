@@ -334,13 +334,6 @@ export default function Home() {
                     </svg>
                     {isRefreshingAll ? "Actualizando..." : "Refrescar"}
                   </button>
-                  <button
-                    type="button"
-                    onClick={handleClearAll}
-                    className="text-xs text-ui-muted hover:text-red-400 transition-colors"
-                  >
-                    Limpiar lista
-                  </button>
                 </div>
               </div>
 
